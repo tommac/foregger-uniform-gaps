@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the paper."
+title: "Two sharp gaps in Foregger's permanent inequality"
+version: "1.0.0"
+repository-code: "https://github.com/tommac/foregger-uniform-gaps"
+license: CC-BY-4.0
+authors:
+  - family-names: "Maciejewski"
+    given-names: "Tom"
+    orcid: "https://orcid.org/0009-0004-5702-5302"
+doi: "10.5281/zenodo.24651443"
+keywords:
+  - "permanent"
+  - "doubly stochastic matrix"
+  - "nearly decomposable matrix"
+  - "Foregger's conjecture"
+  - "matching covered graph"
+  - "tight cut"
+preferred-citation:
+  type: generic
+  title: "Two sharp gaps in Foregger's permanent inequality"
+  authors:
+    - family-names: "Maciejewski"
+      given-names: "Tom"
+      orcid: "https://orcid.org/0009-0004-5702-5302"
+  year: 2026
+  notes: "Preprint"
+  doi: "10.5281/zenodo.24651443"

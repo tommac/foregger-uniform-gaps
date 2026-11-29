@@ -1,0 +1,324 @@
+exported  388392489 bytes
+theorem UniformGap.uniform_gap :
+  forall {n : Nat},
+  LE.le (OfNat.ofNat 2) n → (forall {A : LaviSection2.Square n},
+  LaviSection2.DoublyStochastic A → LaviSection2.NearlyDecomposable (LaviSection2.support A) →
+  Not
+      (And (SimpleGraph.Connected (LaviSection2.supportGraph (LaviSection2.support A)))
+        (And
+          (forall (i : Fin n),
+          Eq (LaviSection2.rowDegreeOn (LaviSection2.support A) i) (OfNat.ofNat 2))
+          (forall (j : Fin n),
+          Eq (LaviSection2.columnDegreeOn (LaviSection2.support A) j) (OfNat.ofNat 2)))) →
+  LE.le
+    (HMul.hMul (HDiv.hDiv (OfNat.ofNat 32) (OfNat.ofNat 27))
+      (HPow.hPow (OfNat.ofNat 2) (HSub.hSub (OfNat.ofNat 1) (Nat.cast n))))
+    (LaviSection2.permanent A)) :=
+  _
+
+theorem UniformGap.uniform_gap_face :
+  forall {n : Nat},
+  LE.le (OfNat.ofNat 2) n → (forall {D : Fin n → Fin n → Sort 0},
+  LaviSection2.NearlyDecomposable D → Not
+      (And (SimpleGraph.Connected (LaviSection2.supportGraph D))
+        (And (forall (x : Fin n), Eq (LaviSection2.rowDegreeOn D x) (OfNat.ofNat 2))
+          (forall (y : Fin n), Eq (LaviSection2.columnDegreeOn D y) (OfNat.ofNat 2)))) →
+  (forall {A : LaviSection2.Square n},
+  LaviSection2.InFace D A → LE.le
+    (HMul.hMul (HDiv.hDiv (OfNat.ofNat 32) (OfNat.ofNat 27))
+      (HPow.hPow (OfNat.ofNat 2) (HSub.hSub (OfNat.ofNat 1) (Nat.cast n))))
+    (LaviSection2.permanent A))) :=
+  _
+
+theorem UniformGap.uniform_gap_of_not_isCycleSupport :
+  forall {n : Nat},
+  LE.le (OfNat.ofNat 2) n → (forall {A : LaviSection2.Square n},
+  LaviSection2.DoublyStochastic A → LaviSection2.NearlyDecomposable (LaviSection2.support A) →
+  Not (LaviSection2.IsCycleSupport (LaviSection2.support A)) → LE.le
+    (HMul.hMul (HDiv.hDiv (OfNat.ofNat 32) (OfNat.ofNat 27))
+      (HPow.hPow (OfNat.ofNat 2) (HSub.hSub (OfNat.ofNat 1) (Nat.cast n))))
+    (LaviSection2.permanent A)) :=
+  _
+
+theorem UniformGap.uniform_gap_of_hub :
+  forall {n : Nat},
+  LE.le (OfNat.ofNat 2) n → (forall {A : LaviSection2.Square n},
+  LaviSection2.DoublyStochastic A → LaviSection2.NearlyDecomposable (LaviSection2.support A) →
+  Or
+      (Exists
+        (fun (i : Fin n) =>
+        LE.le (OfNat.ofNat 3) (LaviSection2.rowDegreeOn (LaviSection2.support A) i)))
+      (Exists
+        (fun (j : Fin n) =>
+        LE.le (OfNat.ofNat 3) (LaviSection2.columnDegreeOn (LaviSection2.support A) j))) →
+  LE.le
+    (HMul.hMul (HDiv.hDiv (OfNat.ofNat 32) (OfNat.ofNat 27))
+      (HPow.hPow (OfNat.ofNat 2) (HSub.hSub (OfNat.ofNat 1) (Nat.cast n))))
+    (LaviSection2.permanent A)) :=
+  _
+
+theorem UniformGap.uniform_gap_of_entries :
+  forall {n : Nat},
+  LE.le (OfNat.ofNat 2) n → (forall {A : LaviSection2.Square n},
+  LaviSection2.DoublyStochastic A → LaviSection2.NearlyDecomposable (LaviSection2.support A) →
+  LT.lt (HMul.hMul (OfNat.ofNat 2) n)
+      (Finset.card
+        (Finset.filter
+          (fun (p : Prod (Fin n) (Fin n)) => Ne (A (Prod.fst p) (Prod.snd p)) (OfNat.ofNat 0))
+          Finset.univ)) →
+  LE.le
+    (HMul.hMul (HDiv.hDiv (OfNat.ofNat 32) (OfNat.ofNat 27))
+      (HPow.hPow (OfNat.ofNat 2) (HSub.hSub (OfNat.ofNat 1) (Nat.cast n))))
+    (LaviSection2.permanent A)) :=
+  _
+
+theorem UniformGap.uniform_gap_sharp :
+  Exists
+    (fun (A : LaviSection2.Square (OfNat.ofNat 4)) =>
+    And (LaviSection2.DoublyStochastic A)
+      (And (LaviSection2.NearlyDecomposable (LaviSection2.support A))
+        (And (Not (LaviSection2.IsCycleSupport (LaviSection2.support A)))
+          (Eq (LaviSection2.permanent A)
+            (HMul.hMul (HDiv.hDiv (OfNat.ofNat 32) (OfNat.ofNat 27))
+              (HPow.hPow (OfNat.ofNat 2)
+                (HSub.hSub (OfNat.ofNat 1) (Nat.cast (OfNat.ofNat 4))))))))) :=
+  _
+
+theorem UniformGap.uniform_gap_eq_iff :
+  forall {n : Nat},
+  LE.le (OfNat.ofNat 2) n → (forall {A : LaviSection2.Square n},
+  LaviSection2.DoublyStochastic A → LaviSection2.NearlyDecomposable (LaviSection2.support A) →
+  Not
+      (And (SimpleGraph.Connected (LaviSection2.supportGraph (LaviSection2.support A)))
+        (And
+          (forall (i : Fin n),
+          Eq (LaviSection2.rowDegreeOn (LaviSection2.support A) i) (OfNat.ofNat 2))
+          (forall (j : Fin n),
+          Eq (LaviSection2.columnDegreeOn (LaviSection2.support A) j) (OfNat.ofNat 2)))) →
+  Iff
+    (Eq (LaviSection2.permanent A)
+      (HMul.hMul (HDiv.hDiv (OfNat.ofNat 32) (OfNat.ofNat 27))
+        (HPow.hPow (OfNat.ofNat 2) (HSub.hSub (OfNat.ofNat 1) (Nat.cast n)))))
+    (Exists
+      (fun (σ : Equiv (Fin n) (Fin (OfNat.ofNat 4))) =>
+      Exists
+        (fun (τ : Equiv (Fin n) (Fin (OfNat.ofNat 4))) =>
+        forall (i j : Fin n),
+        Eq (A i j) (UniformGap.thetaT (DFunLike.coe σ i) (DFunLike.coe τ j)))))) :=
+  _
+
+theorem UniformGap.uniform_gap_eq_iff_of_entries :
+  forall {n : Nat},
+  LE.le (OfNat.ofNat 2) n → (forall {A : LaviSection2.Square n},
+  LaviSection2.DoublyStochastic A → LaviSection2.NearlyDecomposable (LaviSection2.support A) →
+  LT.lt (HMul.hMul (OfNat.ofNat 2) n)
+      (Finset.card
+        (Finset.filter
+          (fun (p : Prod (Fin n) (Fin n)) => Ne (A (Prod.fst p) (Prod.snd p)) (OfNat.ofNat 0))
+          Finset.univ)) →
+  Iff
+    (Eq (LaviSection2.permanent A)
+      (HMul.hMul (HDiv.hDiv (OfNat.ofNat 32) (OfNat.ofNat 27))
+        (HPow.hPow (OfNat.ofNat 2) (HSub.hSub (OfNat.ofNat 1) (Nat.cast n)))))
+    (Exists
+      (fun (σ : Equiv (Fin n) (Fin (OfNat.ofNat 4))) =>
+      Exists
+        (fun (τ : Equiv (Fin n) (Fin (OfNat.ofNat 4))) =>
+        forall (i j : Fin n),
+        Eq (A i j) (UniformGap.thetaT (DFunLike.coe σ i) (DFunLike.coe τ j)))))) :=
+  _
+
+theorem UniformGap.uniform_gap_unique :
+  forall {n : Nat},
+  LE.le (OfNat.ofNat 2) n → (forall {A : LaviSection2.Square n},
+  LaviSection2.DoublyStochastic A → LaviSection2.NearlyDecomposable (LaviSection2.support A) →
+  Not
+      (And (SimpleGraph.Connected (LaviSection2.supportGraph (LaviSection2.support A)))
+        (And
+          (forall (i : Fin n),
+          Eq (LaviSection2.rowDegreeOn (LaviSection2.support A) i) (OfNat.ofNat 2))
+          (forall (j : Fin n),
+          Eq (LaviSection2.columnDegreeOn (LaviSection2.support A) j) (OfNat.ofNat 2)))) →
+  Eq (LaviSection2.permanent A)
+      (HMul.hMul (HDiv.hDiv (OfNat.ofNat 32) (OfNat.ofNat 27))
+        (HPow.hPow (OfNat.ofNat 2) (HSub.hSub (OfNat.ofNat 1) (Nat.cast n)))) →
+  Exists
+    (fun (σ : Equiv (Fin n) (Fin (OfNat.ofNat 4))) =>
+    Exists
+      (fun (τ : Equiv (Fin n) (Fin (OfNat.ofNat 4))) =>
+      forall (i j : Fin n),
+      Eq (A i j) (UniformGap.thetaT (DFunLike.coe σ i) (DFunLike.coe τ j))))) :=
+  _
+
+theorem UniformGap.uniform_gap_unique_order :
+  forall {n : Nat},
+  LE.le (OfNat.ofNat 2) n → (forall {A : LaviSection2.Square n},
+  LaviSection2.DoublyStochastic A → LaviSection2.NearlyDecomposable (LaviSection2.support A) →
+  Not
+      (And (SimpleGraph.Connected (LaviSection2.supportGraph (LaviSection2.support A)))
+        (And
+          (forall (i : Fin n),
+          Eq (LaviSection2.rowDegreeOn (LaviSection2.support A) i) (OfNat.ofNat 2))
+          (forall (j : Fin n),
+          Eq (LaviSection2.columnDegreeOn (LaviSection2.support A) j) (OfNat.ofNat 2)))) →
+  Eq (LaviSection2.permanent A)
+      (HMul.hMul (HDiv.hDiv (OfNat.ofNat 32) (OfNat.ofNat 27))
+        (HPow.hPow (OfNat.ofNat 2) (HSub.hSub (OfNat.ofNat 1) (Nat.cast n)))) →
+  Eq n (OfNat.ofNat 4)) :=
+  _
+
+theorem UniformGap.uniform_gap_thetaT :
+  And (LaviSection2.DoublyStochastic UniformGap.thetaT)
+    (And (LaviSection2.NearlyDecomposable (LaviSection2.support UniformGap.thetaT))
+      (And (Not (LaviSection2.IsCycleSupport (LaviSection2.support UniformGap.thetaT)))
+        (Eq (LaviSection2.permanent UniformGap.thetaT)
+          (HMul.hMul (HDiv.hDiv (OfNat.ofNat 32) (OfNat.ofNat 27))
+            (HPow.hPow (OfNat.ofNat 2)
+              (HSub.hSub (OfNat.ofNat 1) (Nat.cast (OfNat.ofNat 4)))))))) :=
+  _
+
+theorem UniformGap.thetaT_eq :
+  Eq UniformGap.thetaT
+    (DFunLike.coe Matrix.of
+      (Matrix.vecCons
+        (Matrix.vecCons (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 3))
+          (Matrix.vecCons (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 3))
+            (Matrix.vecCons (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 3))
+              (Matrix.vecCons (OfNat.ofNat 0) Matrix.vecEmpty))))
+        (Matrix.vecCons
+          (Matrix.vecCons (HDiv.hDiv (OfNat.ofNat 2) (OfNat.ofNat 3))
+            (Matrix.vecCons (OfNat.ofNat 0)
+              (Matrix.vecCons (OfNat.ofNat 0)
+                (Matrix.vecCons (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 3)) Matrix.vecEmpty))))
+          (Matrix.vecCons
+            (Matrix.vecCons (OfNat.ofNat 0)
+              (Matrix.vecCons (HDiv.hDiv (OfNat.ofNat 2) (OfNat.ofNat 3))
+                (Matrix.vecCons (OfNat.ofNat 0)
+                  (Matrix.vecCons (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 3)) Matrix.vecEmpty))))
+            (Matrix.vecCons
+              (Matrix.vecCons (OfNat.ofNat 0)
+                (Matrix.vecCons (OfNat.ofNat 0)
+                  (Matrix.vecCons (HDiv.hDiv (OfNat.ofNat 2) (OfNat.ofNat 3))
+                    (Matrix.vecCons (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 3)) Matrix.vecEmpty))))
+              Matrix.vecEmpty))))) :=
+  _
+
+theorem UniformGap.gapAt_all (n : Nat) : UniformGap.GapAt n := _
+
+theorem UniformGap.isThetaT_of_eq (n : Nat) :
+  forall (A : LaviSection2.Square n),
+  LaviSection2.DoublyStochastic A → LaviSection2.NearlyDecomposable (LaviSection2.support A) →
+  Not (LaviSection2.IsCycleSupport (LaviSection2.support A)) → Eq (LaviSection2.permanent A)
+      (HMul.hMul (HDiv.hDiv (OfNat.ofNat 32) (OfNat.ofNat 27)) (LaviSection2.foreggerTarget n)) →
+  UniformGap.IsThetaT A :=
+  _
+
+theorem UniformGap.three_charges :
+  forall {T a b : Real},
+  LE.le (OfNat.ofNat 0) a → LE.le (OfNat.ofNat 0) b → LE.le (HAdd.hAdd a b) T → LE.le T
+      (OfNat.ofNat 1) →
+  LE.le (Real.log (HDiv.hDiv (OfNat.ofNat 32) (OfNat.ofNat 27)))
+    (HAdd.hAdd (HAdd.hAdd (LaviSection2.subdivCharge T) (LaviSection2.subdivCharge a))
+      (LaviSection2.subdivCharge b)) :=
+  _
+
+theorem UniformGap.contract_half :
+  forall {m : Nat}
+    {D :
+      Fin (HAdd.hAdd (HAdd.hAdd m (OfNat.ofNat 1)) (OfNat.ofNat 1)) → Fin
+          (HAdd.hAdd (HAdd.hAdd m (OfNat.ofNat 1)) (OfNat.ofNat 1)) →
+      Sort 0} {A : LaviSection2.Square (HAdd.hAdd (HAdd.hAdd m (OfNat.ofNat 1)) (OfNat.ofNat 1))},
+  LaviSection2.FaceMinimizer D A → (forall {r s c :
+      Fin (HAdd.hAdd (HAdd.hAdd m (OfNat.ofNat 1)) (OfNat.ofNat 1))},
+  Ne r s → Ne (A r c) (OfNat.ofNat 0) → Ne (A s c) (OfNat.ofNat 0) → (forall (i :
+        Fin (HAdd.hAdd (HAdd.hAdd m (OfNat.ofNat 1)) (OfNat.ofNat 1))),
+    Ne i r → Ne i s → Eq (A i c) (OfNat.ofNat 0)) →
+  (forall {D' : Fin (HAdd.hAdd m (OfNat.ofNat 1)) → Fin (HAdd.hAdd m (OfNat.ofNat 1)) → Sort 0},
+  LaviSection2.FaceMinimizer D' (LaviSection2.contractMatrix A r s c) → And
+    (Eq (A r c) (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)))
+    (Eq (A s c) (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2))))) :=
+  _
+
+theorem UniformGap.second_gap :
+  forall {n : Nat},
+  LE.le (OfNat.ofNat 2) n → (forall {A : LaviSection2.Square n},
+  LaviSection2.DoublyStochastic A → LaviSection2.NearlyDecomposable (LaviSection2.support A) →
+  LE.le (HAdd.hAdd (HMul.hMul (OfNat.ofNat 2) n) (OfNat.ofNat 2))
+      (Finset.card
+        (Finset.filter
+          (fun (p : Prod (Fin n) (Fin n)) => Ne (A (Prod.fst p) (Prod.snd p)) (OfNat.ofNat 0))
+          Finset.univ)) →
+  LE.le
+    (HMul.hMul UniformGap.gammaC
+      (HPow.hPow (OfNat.ofNat 2) (HSub.hSub (OfNat.ofNat 1) (Nat.cast n))))
+    (LaviSection2.permanent A)) :=
+  _
+
+theorem UniformGap.second_gap_face :
+  forall {n : Nat},
+  LE.le (OfNat.ofNat 2) n → (forall {D : Fin n → Fin n → Sort 0},
+  LaviSection2.NearlyDecomposable D → LE.le
+      (HAdd.hAdd (HMul.hMul (OfNat.ofNat 2) n) (OfNat.ofNat 2)) (UniformGap.positions D) →
+  (forall {A : LaviSection2.Square n},
+  LaviSection2.InFace D A → LE.le
+    (HMul.hMul UniformGap.gammaC
+      (HPow.hPow (OfNat.ofNat 2) (HSub.hSub (OfNat.ofNat 1) (Nat.cast n))))
+    (LaviSection2.permanent A))) :=
+  _
+
+theorem UniformGap.second_gap_sharp :
+  Exists
+    (fun (A : LaviSection2.Square (OfNat.ofNat 6)) =>
+    And (LaviSection2.DoublyStochastic A)
+      (And (LaviSection2.NearlyDecomposable (LaviSection2.support A))
+        (And
+          (LE.le (HAdd.hAdd (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 6)) (OfNat.ofNat 2))
+            (Finset.card
+              (Finset.filter
+                (fun (p : Prod (Fin (OfNat.ofNat 6)) (Fin (OfNat.ofNat 6))) =>
+                Ne (A (Prod.fst p) (Prod.snd p)) (OfNat.ofNat 0)) Finset.univ)))
+          (Eq (LaviSection2.permanent A)
+            (HMul.hMul UniformGap.gammaC
+              (HPow.hPow (OfNat.ofNat 2)
+                (HSub.hSub (OfNat.ofNat 1) (Nat.cast (OfNat.ofNat 6))))))))) :=
+  _
+
+theorem UniformGap.gap2At_all (n : Nat) : UniformGap.Gap2At n := _
+
+theorem UniformGap.gammaC_cubic :
+  Eq
+    (HSub.hSub
+      (HAdd.hAdd
+        (HSub.hSub (HMul.hMul (OfNat.ofNat 16) (HPow.hPow UniformGap.gammaC (OfNat.ofNat 3)))
+          (HMul.hMul (OfNat.ofNat 317) (HPow.hPow UniformGap.gammaC (OfNat.ofNat 2))))
+        (HMul.hMul (OfNat.ofNat 13056) UniformGap.gammaC)) (OfNat.ofNat 16384)) (OfNat.ofNat 0) :=
+  _
+
+theorem UniformGap.gammaC_lt :
+  LT.lt UniformGap.gammaC (HDiv.hDiv (OfNat.ofNat 129284) (OfNat.ofNat 100000)) :=
+  _
+
+theorem UniformGap.gammaC_gt :
+  LT.lt (HDiv.hDiv (OfNat.ofNat 129282) (OfNat.ofNat 100000)) UniformGap.gammaC :=
+  _
+
+theorem UniformGap.five_charges :
+  forall {T a b a' b' : Real},
+  LE.le (OfNat.ofNat 0) a → LE.le (OfNat.ofNat 0) b → LE.le (OfNat.ofNat 0) a' → LE.le
+      (OfNat.ofNat 0) b' →
+  LE.le (HAdd.hAdd a b) T → LE.le (HAdd.hAdd a' b') T → LE.le T (OfNat.ofNat 1) → LE.le
+    (Real.log UniformGap.gammaC)
+    (HAdd.hAdd
+      (HAdd.hAdd (LaviSection2.subdivCharge T)
+        (HAdd.hAdd (LaviSection2.subdivCharge a) (LaviSection2.subdivCharge b)))
+      (HAdd.hAdd (LaviSection2.subdivCharge a') (LaviSection2.subdivCharge b'))) :=
+  _
+
+axiom propext {a b : Sort 0} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Sort 0} {a b : α} :
+  r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 55443 declarations with no errors

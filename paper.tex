@@ -1,0 +1,848 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.2in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\per}{per}
+\newcommand{\Dcan}{D_{\mathrm{can}}}
+\newcommand{\code}[1]{{\ttfamily\let\codeus\_\def\_{\codeus\allowbreak}#1}}
+
+\title[Two sharp gaps in Foregger's inequality]{Two sharp gaps in Foregger's permanent inequality}
+\author{Tom Maciejewski}
+\address{Independent researcher, New Jersey, USA}
+\email{tommaciejewski4@gmail.com}
+\subjclass[2020]{15A15, 15B51, 05C70}
+\keywords{permanent, doubly stochastic matrix, nearly decomposable matrix, Foregger's
+conjecture, matching covered graph, tight cut}
+
+\begin{document}
+
+\begin{abstract}
+Foregger's conjecture, proved by Lavi in 2026, says that a nearly decomposable doubly
+stochastic matrix $A$ of order $n\ge2$ has $\per A\ge 2^{1-n}$, with equality only for
+$\frac12(I+P)$, $P$ the permutation matrix of an $n$-cycle, up to permutations of rows and
+columns. Such a matrix has at least $2n$ positive entries, and exactly $2n$ only when its
+bipartite graph is a single cycle. We show that the bound improves twice, uniformly in $n$,
+as entries are added. If $A$ has at least $2n+1$ positive entries, then
+\[
+  \per A\ \ge\ \frac{32}{27}\,2^{1-n},
+\]
+and if it has at least $2n+2$, then
+\[
+  \per A\ \ge\ \gamma\,2^{1-n},\qquad \gamma=1.29283\ldots,
+\]
+where $\gamma$ is the real root of $16z^3-317z^2+13056z-16384$. Both constants are best
+possible, and in each case equality holds for exactly one matrix up to permutations of rows
+and columns, of order $4$ and of order $6$. Consequently the normalized minima
+$\rho(D)=2^{n-1}\min\per$ over the zero patterns $D$ take, below $\gamma$, only the value $1$
+and values on theta graphs; the smallest are $32/27<\theta_5<\theta_6$, each attained by one
+theta graph, and every other pattern has $\rho(D)\ge 8192/6561$. The proofs strengthen the
+induction hypothesis in Lavi's argument and add a few short lemmas; the last statement also
+uses certified numerical bounds on four small faces. The two inequalities, the equality case
+of the first and the sharpness of the second are formally verified in Lean~4. For $n\le13$
+the three inequalities are confirmed by a certified computation that does not use Lavi's
+proof, the second one with $1.2928$ in place of $\gamma$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Throughout, all matrices and supports have order at least $2$. A square nonnegative matrix of order $n$ is
+\emph{fully indecomposable} (FI) if it has no $s\times(n-s)$ zero submatrix with $1\le s<n$, and \emph{nearly decomposable} (ND) if it is FI but replacing
+any one positive entry by zero destroys this property. Both properties depend only on the
+\emph{support} $D$, the set of positive positions, which we also regard as a bipartite graph
+on the rows and columns. We write $\Omega(D)$ for the compact polytope of doubly stochastic
+matrices whose positive positions lie in $D$, and, for $D$ of order $n$,
+\[
+  \rho(D)=2^{n-1}\min_{A\in\Omega(D)}\per A .
+\]
+A \emph{cycle support} is a connected $2$-regular support; it is ND, and
+$\rho(D)=1$ for it, the minimum being attained only at the matrix with all positive entries
+equal to $\frac12$, which is $\frac12(I+P)$ up to permutations of rows and columns.
+
+Foregger~\cite{Foregger} conjectured in 1980 that $\rho(D)\ge1$ for every ND support $D$.
+Lavi~\cite{Lavi} proved this in 2026, together with the equality case, and showed in addition
+that $\rho(D)>1$ for each fixed ND support that is not a cycle support. His proof gives no
+bound on $\rho(D)$ that is uniform in $D$. Our first result is the sharp uniform bound.
+
+\begin{theorem}\label{thm:gap}
+Let $D$ be a nearly decomposable support of order $n\ge2$ that is not a cycle support. Then
+$\rho(D)\ge 32/27$. In particular, every nearly decomposable doubly stochastic matrix $A$ of
+order $n$ with more than $2n$ positive entries satisfies
+\[
+  \per A\ \ge\ \frac{32}{27}\,2^{1-n}=\frac{2^{6-n}}{27}.
+\]
+Equality $\per A=\frac{32}{27}2^{1-n}$ holds if and only if $n=4$ and $A$ is obtained by
+permuting rows and columns of
+\begin{equation}\label{eq:T}
+  T=\frac13\begin{pmatrix}1&1&1&0\\2&0&0&1\\0&2&0&1\\0&0&2&1\end{pmatrix}.
+\end{equation}
+\end{theorem}
+
+An ND support of order $n\ge2$ is a cycle support exactly when it has $2n$ positions, since
+it is connected and every line of an FI support meets at least two positions. So, among nearly decomposable doubly stochastic matrices, the theorem
+separates those with $2n$ positive entries, for which $2^{n-1}\per A$ takes every
+value in $[1,2^{n-1})$, from all others, for which it is at least $32/27$.
+
+Our second result is the next step. Let $t_0=0.74194\ldots$ be the root of $2t^3-5t^2+8t-4$
+in $(0,1)$, and put
+\begin{equation}\label{eq:gamma}
+  \gamma=2(1-t_0)(2-t_0)^4=1.29283\ldots,
+\end{equation}
+the real root of $16z^3-317z^2+13056z-16384$.
+
+\begin{theorem}\label{thm:second}
+Let $D$ be a nearly decomposable support of order $n\ge2$ with at least $2n+2$ positions.
+Then $\rho(D)\ge\gamma$. Equivalently, every nearly decomposable doubly stochastic matrix $A$
+of order $n$ with at least $2n+2$ positive entries satisfies
+\[
+  \per A\ \ge\ \gamma\,2^{1-n}.
+\]
+Equality $\per A=\gamma\,2^{1-n}$ holds if and only if $n=6$ and $A$ is obtained by permuting
+rows and columns of
+\begin{equation}\label{eq:S}
+  S=\begin{pmatrix}
+  0&b&a&a&0&0\\ b&0&0&0&a&a\\ a&0&1-a&0&0&0\\ a&0&0&1-a&0&0\\ 0&a&0&0&1-a&0\\ 0&a&0&0&0&1-a
+  \end{pmatrix},\qquad a=\frac{t_0}{2},\quad b=1-t_0 .
+\end{equation}
+\end{theorem}
+
+So for nearly decomposable doubly stochastic matrices with at least $2n$, at least $2n+1$
+and at least $2n+2$ positive entries, the best lower bounds for $2^{n-1}\per A$ that hold in
+every order are $1$, $\frac{32}{27}$ and $\gamma$.
+
+The support of $T$ is the smallest \emph{theta graph}. For odd $p,q,r\ge3$ let
+$\Theta(p,q,r)$ be the support consisting of a row $u$ and a column $v$ joined by three
+internally disjoint paths of lengths $p,q,r$. It has order $1+\frac12(p+q+r-3)$, and it is
+ND: it is connected, each edge lies in a perfect matching (formed by the odd-numbered edges
+of one path and the even-numbered edges of the other two), and each edge has an end of
+degree two. Thus
+$\Theta(3,3,3)$ has order $4$ and is the support of $T$. Put
+\[
+  \theta_5=\rho(\Theta(3,3,5)),\qquad \theta_6=\rho(\Theta(3,3,7));
+\]
+the index is the order of the support.
+
+\begin{theorem}\label{thm:spectrum}
+We have
+\[
+  \frac{32}{27}<\theta_5<\theta_6<\frac{8192}{6561},\qquad
+  \theta_5=1.22724\ldots,\quad \theta_6=1.24654\ldots,\quad \frac{8192}{6561}=1.24859\ldots,
+\]
+and every nearly decomposable support $D$ of order at least $2$ that is neither a cycle
+support nor, up to permutations of rows and columns, one of $\Theta(3,3,3)$, $\Theta(3,3,5)$,
+$\Theta(3,3,7)$ satisfies $\rho(D)\ge 8192/6561$.
+\end{theorem}
+
+So the set of values $\rho(D)$, over all ND supports of all orders, begins
+\[
+  1\ <\ \tfrac{32}{27}\ <\ \theta_5\ <\ \theta_6\ <\ \tfrac{8192}{6561}\ \le\ \cdots,
+\]
+with the first four values attained by the cycles, $\Theta(3,3,3)$, $\Theta(3,3,5)$ and
+$\Theta(3,3,7)$ only, in orders $n\ge2$, $4$, $5$ and $6$. An ND support with exactly $2n+1$
+positions is a theta graph (Lemma~\ref{lem:thetagraph}), so by Theorem~\ref{thm:second} every
+value of $\rho$ below $\gamma$ other than $1$ is the value of a theta graph. The number
+$8192/6561$ is the constant of Lavi's one-star bound~\cite[Lemma~5.1]{Lavi}; here it is only
+a convenient threshold between $\theta_6$ and the next values, which are again values of
+theta graphs (Remark~\ref{rem:next}).
+
+\subsection*{Method}
+Lavi's proof is an induction on $n$ with five branches~\cite[\S7]{Lavi}: a contraction that
+preserves near decomposability, and four kinds of \emph{terminal} support, classified by an
+associated bipartite multigraph, the \emph{core}, of order $h$. Three observations make this
+induction carry a constant. First, a contraction removes exactly two positions while the
+order drops by one, so the classes ``at least $2n+1$ positions'' and ``at least $2n+2$
+positions'' are preserved. Second, the terminal cases in which the core has no tight cut have explicit bounds: for
+$h=1$ the bound is in~\cite{Lavi}; for $h=2$ we prove the sharp bound $\gamma$
+(Lemma~\ref{lem:two}); and for $h\ge3$ Lavi's one-star constant $8192/6561$ improves to
+$2^{18}/3^{11}$ when the star is put back (Lemma~\ref{lem:cutfree}). Third, when a tight cut
+of the core splits off a leaf, the rest of the support, the \emph{remainder}, is a smaller
+ND support. Lavi bounds it by the induction hypothesis $\rho\ge1$; we observe that the
+remainder, of order $n_R$, always has at least $2n_R+2$ positions
+(Lemma~\ref{lem:remainder}), so the stronger induction hypotheses apply to it. For the equality cases we show that a minimizer whose
+contraction is again a minimizer has both of its entries on the contracted line equal to
+$\frac12$ (Lemma~\ref{lem:half}). Apart from these lemmas, the proofs of
+Theorems~\ref{thm:gap} and~\ref{thm:second} use only results quoted from~\cite{Lavi};
+Section~\ref{sec:background} lists exactly what is used. Theorem~\ref{thm:spectrum} needs in
+addition certified numerical bounds for four theta graphs (Lemma~\ref{lem:thetas}). Lavi's
+proof has been formalized in Lean~4~\cite{LeanLavi}, and the two gap theorems are formalized
+on top of that development, except for the equality case of the second
+(Remark~\ref{rem:lean}).
+
+\subsection*{Earlier work}
+The matrices with exactly $2n+1$ positive entries live on the faces
+$\Omega(\Theta(p,q,r))$. Faces built from internally disjoint odd paths, which include these,
+were studied by Foregger~\cite{Foregger87}, who described their minimizers and proved the
+bound $2^{1-n}$ on them; see~\cite[\S1]{Lavi}. The facts about theta graphs used below
+(Lemma~\ref{lem:thetas} and Section~\ref{sec:computation}) are derived here directly. What
+is new in Theorems~\ref{thm:gap} and~\ref{thm:second} is the uniformity: the two bounds hold
+for every nearly decomposable matrix with at least $2n+1$, respectively at least $2n+2$,
+positive entries, in every order.
+
+\section{Background from Lavi's proof}\label{sec:background}
+
+We use the notation of~\cite{Lavi} and the following results, all of which are stated and
+proved there; (L1)--(L3) go back to Foregger's paper~\cite{Foregger} and earlier work, as
+indicated. All logarithms are natural and $0\log0=0$.
+
+\subsection*{Minimizers and contraction}
+\begin{itemize}
+\item[(L1)] \cite[Lemma~1]{Foregger}, \cite[Lemma~2.1]{Lavi} If $D$ is FI and $A$ minimizes
+the permanent on $\Omega(D)$, then $\per A(i|j)=\per A$ at every positive position $(i,j)$ of
+$A$, where $A(i|j)$ is $A$ with row $i$ and column $j$ deleted. If $D$ is ND, the support of
+such a minimizer is exactly $D$.
+\item[(L2)] (Foregger's contraction identity~\cite[Lemma~2]{Foregger},
+\cite[Lemma~2.2]{Lavi}) Let $D$ be ND, let $A$ minimize the permanent on $\Omega(D)$, and
+let $c$ be a column of $D$ of degree two, meeting rows $r,s$. The \emph{contraction} $C(A)$, obtained by deleting
+column $c$ and replacing rows $r,s$ by their sum, is doubly stochastic of order $n-1$ and
+$\per C(A)=2\per A$. The same holds for a row of degree two.
+\item[(L3)] \cite[Lemma~2.3]{Lavi}; the fact goes back to Hartfiel, Minc, and Lov\'asz and
+Plummer; see the references in~\cite[\S2.2]{Lavi}. An ND support of order at least
+three has no four-cycle. So in (L2), for $n\ge3$, the rows $r,s$ have no common neighbour
+other than $c$, and the support $D'$ of
+$C(A)$, the contraction of $D$, has exactly $|D|-2$ positions. It is FI~\cite[\S2.2]{Lavi}.
+\end{itemize}
+An ND support of order at least three is \emph{terminal} if no contraction at a line of
+degree two is ND.
+
+\subsection*{Cores}
+An \emph{occurrence core} $H$ is a balanced FI bipartite multigraph; its edges are called
+occurrences, and parallel occurrences form a \emph{bundle}. Its order $h$ is its number of
+rows. An occurrence is \emph{removable} if deleting it leaves an FI multigraph, and
+\emph{essential} otherwise; parallel occurrences are removable. For a set $L$ of occurrences,
+$D(H,L)$ is the support obtained by replacing each occurrence in $L$ by a path of length
+three through a private column and a private row (a \emph{long} occurrence) and keeping the
+others as direct edges; its order is $h+|L|$. With $L(H)$ the set of removable occurrences,
+$\Dcan(H)=D(H,L(H))$. A long occurrence contributes three positions and a direct one
+contributes one; in $\Dcan(H)$ distinct direct occurrences give distinct positions, because
+parallel occurrences are long. So, with $E$ the set of occurrences of $H$ and
+$n=h+|L(H)|$,
+\begin{equation}\label{eq:positions}
+  \Dcan(H)\ \text{has}\ |E|+2|L(H)|=2n+|E|-2h\ \text{positions.}
+\end{equation}
+\begin{itemize}
+\item[(L4)] \cite[Lemma~2.5]{Lavi} Every terminal ND support that is not a cycle support is
+$\Dcan(H)$ for a core $H$ in which every vertex meets at least three occurrences.
+Conversely, $\Dcan(H)$ is ND for every FI core $H$.
+\end{itemize}
+A \emph{feasible flow} on $H$ is a nonnegative vector $x=(x_e)$ on the occurrences with
+$\sum_{e\ni w}x_e=1$ at every vertex $w$; it is \emph{positive} if all $x_e>0$. A flow $x$
+induces a doubly stochastic matrix $X_x\in\Omega(D(H,L))$: a long occurrence carries the
+entries $x_e,1-x_e,x_e$ along its path, and a direct position carries the sum of the flows
+of its occurrences. Every matrix in $\Omega(D(H,L))$ arises in this way, and the matrices
+with support exactly $\Dcan(H)$ are the $X_x$ with $x$ positive~\cite[\S3]{Lavi}.
+
+Lavi attaches to every flow a number $F_H(x)$, defined through the entropy of laws on
+perfect matchings~\cite[(3.2)]{Lavi}; we need only its properties. Put
+\[
+  \delta(t)=\log2+t\log t+(1-t)\log(1-t)\qquad(0\le t\le1),
+\]
+a convex function with $\delta(\tfrac12)=0$, $\delta(0)=\delta(1)=\log2$ and
+$\delta(t)=\delta(1-t)$, and define the \emph{normalized gap}~\cite[(3.6)]{Lavi}
+\[
+  G_{H,L}(x)=F_H(x)+(h-1)\log2+\sum_{e\in L}\delta(x_e).
+\]
+\begin{itemize}
+\item[(L5)] \cite[Lemma~3.1 and (3.7)]{Lavi} Let $n=h+|L|$ be the order of $D(H,L)$, an FI
+support. For every feasible flow $x$,
+\[
+  \log\rho(D(H,L))\ \le\ G_{H,L}(x)\ \le\ \log\bigl(2^{n-1}\per X_x\bigr).
+\]
+\end{itemize}
+In particular, $2^{n-1}\per A\ge\exp G_{H,L(H)}(x)$ for $A=X_x\in\Omega(\Dcan(H))$, and a
+lower bound for $\rho$ on a face gives a lower bound for the gap at every flow, positive or
+not.
+
+\subsection*{The four kinds of terminal core}
+Let $H$ be a core in which every vertex meets at least three occurrences, and $x$ a feasible
+flow. We write $G(x)=G_{H,L(H)}(x)$ and $n=h+|L(H)|$ for the order of $\Dcan(H)$.
+\begin{itemize}
+\item[(L6)] \cite[(7.2)]{Lavi} If $h=1$, then $H$ is one bundle of $q\ge3$ occurrences, all
+long, and
+\[
+  G(x)=\sum_e\delta(x_e)\ \ge\ q\,\delta(1/q)=\log A_q,\qquad
+  A_q=\frac{2^q(q-1)^{q-1}}{q^q}.
+\]
+The numbers $A_q$ increase with $q$, since
+$A_{q+1}/A_q=2\bigl(\tfrac{q^2}{q^2-1}\bigr)^{q-1}\bigl(\tfrac{q}{q+1}\bigr)^2\ge
+2\cdot\tfrac{9}{16}>1$ for $q\ge3$; and $A_3=\frac{32}{27}$, $A_4=\frac{27}{16}$.
+\item[(L7)] \cite[(6.4) and \S7]{Lavi} If $h=2$, the underlying simple graph is $K_{2,2}$,
+an occurrence is long exactly when its bundle has at least two occurrences, and
+\[
+  G(x)=\delta(t)+\sum_{e\ \mathrm{long}}\delta(x_e),
+\]
+where $t$ is the total flow of any one of the four bundles. (The two bundles at a vertex
+have total flows $t$ and $1-t$, and $\delta(t)=\delta(1-t)$.)
+\item[(L8)] \cite[Lemma~6.1 and Corollary~5.2]{Lavi} If $h\ge3$ and $H$ has no
+nontrivial tight cut, then every occurrence of $H$ is removable, and for every row $v$ of $H$
+\[
+  G_{H,L_v}(x)\ \ge\ \log\frac{8192}{6561},
+\]
+where $L_v$ is the set of occurrences not at $v$.
+\item[(L9)] \cite[\S4, Lemmas~6.2 and~6.3, (4.5), (6.1), (6.5)]{Lavi} Suppose $h\ge3$ and
+$H$ has a nontrivial tight cut, and let $x$ be positive. Then there are a tight cut of $H$
+with closed factors $H_1$ (the \emph{leaf}, of order $k\ge2$) and $H_2$, a set $L_B$ of
+occurrences of $H_1$, and a set $N$ of crossing occurrences, such that, with
+$G_B=G_{H_1,L_B}$ and $G_R=G_{H_2,L(H_2)}$ evaluated at the flows inherited from $x$,
+\begin{equation}\label{eq:45}
+  G(x)=G_B+G_R-\sum_{e\in N}\delta(x_e).
+\end{equation}
+The \emph{remainder} $R=\Dcan(H_2)$ is an ND support of order $n_R<n$. Moreover:
+if $k\ge3$, then $N=\emptyset$ and $G_B\ge\log(8192/6561)$; if $k=2$, then
+$G_B-\sum_{e\in N}\delta(x_e)>0$.
+\end{itemize}
+We recall how the factors are formed~\cite[\S4]{Lavi}. A tight cut is a partition of the
+vertices of $H$ into two shores such that every perfect matching uses exactly one occurrence
+across it; it is nontrivial if each shore has at least three vertices. Each shore is closed
+by one new \emph{marker} vertex, to which the crossing occurrences are attached; internal
+occurrences are kept. So every occurrence of $H$ at a vertex $w$ of a shore is an occurrence
+at $w$ in the factor closing that shore:
+\begin{equation}\label{eq:degrees}
+  \text{a nonmarker vertex of a factor meets as many occurrences as it does in }H.
+\end{equation}
+The orders satisfy $h=m_1+m_2-1$~\cite[(4.1)]{Lavi}.
+
+\begin{remark}[Formal status]\label{rem:lean}
+Lavi's preprint has not yet been refereed, but its proof has been formalized in
+Lean~4~\cite{LeanLavi}, and each of (L1)--(L9) is a theorem of that development, checked by
+the Lean kernel. Table~\ref{tab:lean} gives the names (version~1.3.1).
+
+The two gap theorems are formalized on top of that development; the Lean files are among the
+ancillary files. The formal statements are about a doubly stochastic matrix $A$ of order
+$n\ge2$ whose support is ND.
+\begin{itemize}
+\item \emph{Theorem~\ref{thm:gap}.} The inequality $\per A\ge\frac{32}{27}2^{1-n}$ is proved
+when the support is not a cycle support (\code{uniform\_gap}), for every matrix of
+$\Omega(D)$ when $D$ is ND and not a cycle support (\code{uniform\_gap\_face}), and when $A$
+has more than $2n$ nonzero entries (\code{uniform\_gap\_of\_entries}). The equality case is
+\code{uniform\_gap\_eq\_iff} and \code{uniform\_gap\_eq\_iff\_of\_entries}: under the same
+hypotheses, $\per A=\frac{32}{27}2^{1-n}$ if and only if there are bijections $\sigma,\tau$
+from the index set of $A$ to that of $T$ with $A_{ij}=T_{\sigma(i)\tau(j)}$. And
+\code{uniform\_gap\_thetaT} states that the matrix $T$ of~\eqref{eq:T} is doubly stochastic,
+that its support is ND and not a cycle support, and that $\per T=\frac{32}{27}2^{-3}$.
+\item \emph{Theorem~\ref{thm:second}.} The inequality $\per A\ge\gamma\,2^{1-n}$ is proved
+when $A$ has at least $2n+2$ nonzero entries (\code{second\_gap}), and for every matrix of
+$\Omega(D)$ when $D$ is ND with at least $2n+2$ positions (\code{second\_gap\_face}). Here
+$\gamma$ is defined by~\eqref{eq:gamma} (\code{gammaC}), with $t_0$ a root of
+$2t^3-5t^2+8t-4$ between $0.741944$ and $0.741945$ (\code{t0}; that this polynomial has no
+other real root is not formalized). That $\gamma$ is a root of $16z^3-317z^2+13056z-16384$
+and lies between $1.29282$ and $1.29284$ is \code{gammaC\_cubic}, \code{gammaC\_gt},
+\code{gammaC\_lt}. That the constant is attained is
+\code{second\_gap\_sharp}: there is a doubly stochastic matrix of order $6$ with ND support,
+at least $14$ nonzero entries and permanent $\gamma\,2^{-5}$. The equality case of
+Theorem~\ref{thm:second}, that this matrix is $S$ and is unique up to permutations, is not
+formalized.
+\end{itemize}
+The number $\rho(D)$ itself is not defined in the Lean files. Table~\ref{tab:leanours} lists
+the Lean counterparts of the steps of the proofs. These theorems use no axioms beyond the
+three standard ones of Lean (\code{propext}, \code{Classical.choice}, \code{Quot.sound}), and
+the final ones were checked again with an independent type checker.
+
+The formal proofs follow the ones below, with these differences. There are two separate
+inductions, one for each gap, and their general step starts at $n=3$. The induction for
+Theorem~\ref{thm:gap} was written first: its class is ``not a cycle support'' instead of
+``at least $2n+1$ positions''; it treats cores of order two by a weaker estimate than
+Lemma~\ref{lem:two}, with $\log\frac{32}{27}$ in place of $\log\gamma$; it uses (L8) directly
+in place of Lemma~\ref{lem:cutfree}; and in Branch~5 it shows that the remainder is not a
+cycle support. In Branch~1 the formal proofs do not use the count in (L3): for
+Theorem~\ref{thm:gap} they compare the degrees of the lines of $D$ and $D'$, and for
+Theorem~\ref{thm:second} they prove $|D|\le|D'|+2$, counting positions by rows.
+Lemma~\ref{lem:half} is proved for arbitrary faces. The equality statement of
+Lemma~\ref{lem:two} is not formalized. The properties of $T$ are obtained from the equality
+case and from the formal version of the remark after~\cite[(7.2)]{Lavi}; the sharpness of
+$\gamma$ is obtained from Lavi's Lemma~3.1 and the inequality itself, without listing the
+perfect matchings of $S$. Finally, Gurvits's capacity inequality, on which (L8) and (L9)
+rest, is proved in~\cite{LeanLavi} from the RealRooted library.
+
+Theorem~\ref{thm:spectrum} is not formalized. Its proof uses Lemma~\ref{lem:thetas}, which
+rests on the certified floating-point computation of Section~\ref{sec:computation}.
+\end{remark}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lp{11cm}}
+\toprule
+Fact & Theorems of \cite{LeanLavi}\\
+\midrule
+(L1) & \code{faceMinimizer\_cofactor\_eq}, \code{faceMinimizer\_support\_eq}\\
+(L2) & \code{faceMinimizer\_contraction}, \code{faceMinimizer\_contraction\_nd},
+       \code{faceMinimizer\_row\_contraction\_nd}\\
+(L3) & \code{nearlyDecomposable\_common\_neighbor\_unique}\\
+(L4) & \code{lavi\_lemma\_2\_5\_univ}, \code{nearlyDecomposable\_expSupport\_canonical}\\
+(L5) & \code{permanent\_ge\_exp\_gap}, \code{gap\_nonneg\_of\_face\_bound}, \code{lavi\_eq\_3\_7}\\
+(L6) & \code{lavi\_eq\_7\_2}\\
+(L7) & \code{normalizedGap\_order\_two}, \code{mem\_removableSet\_order\_two}\\
+(L8) & \code{lavi\_lemma\_6\_1}, \code{lavi\_corollary\_5\_2}\\
+(L9) & \code{lavi\_lemma\_6\_2}, \code{lavi\_eq\_4\_5}, \code{lavi\_eq\_6\_1}, \code{lavi\_lemma\_6\_3},
+       \code{remainder\_lt}\\
+\eqref{eq:degrees} & \code{card\_rowSet}, \code{card\_colSet} (for both factors)\\
+\bottomrule
+\end{tabular}
+\caption{The quoted facts as theorems of the Lean formalization of Lavi's proof. Several of
+the theorems in the last two rows exist in two versions, one for each choice of leaf,
+distinguished by a suffix $1$ or $2$ or by a prime. The count of positions in (L3) is not
+part of that development; see Remark~\ref{rem:lean}.}
+\label{tab:lean}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{p{3.7cm}p{8.9cm}}
+\toprule
+Step & Lean theorems (ancillary files)\\
+\midrule
+(L5) with a constant & \code{gap\_ge\_of\_face\_bound}\\
+Lemma~\ref{lem:two}, the inequality & \code{five\_charges}, \code{gap\_ge\_order\_two\_gamma}\\
+Lemma~\ref{lem:cutfree} & \code{gap\_ge\_cutFree\_strong}\\
+Lemma~\ref{lem:remainder}, Branch 5 & \code{positions\_expSupport\_ge\_of\_hubs},
+  \code{canonical\_gap\_ge\textsubscript{2}}, \code{gap\textsubscript{2}\_gt\_tightCut}; for Theorem~\ref{thm:gap}:
+  \code{not\_isCycleSupport\_expSupport}, \code{canonical\_gap\_ge},
+  \code{gap\_gt\_tightCut}\\
+Branch 1 & \code{positions\_le\_positions\_contractMatrix},
+  \code{contraction\_gap\textsubscript{2}\_column}, \code{contraction\_gap\textsubscript{2}\_row}; for
+  Theorem~\ref{thm:gap}: \code{isCycleSupport\_of\_contractColumn},
+  \code{contraction\_gap\_column}, \code{contraction\_gap\_row}\\
+Branch 2, $i=2$ & \code{four\_le\_card\_of\_positions\_order\_one}\\
+Branches 2--5 & \code{terminal\_gap\_ge\textsubscript{2}}, \code{terminal\_interior\_gap\textsubscript{2}}; for
+  Theorem~\ref{thm:gap}: \code{terminal\_gap\_ge}, \code{terminal\_interior\_gap}\\
+The inductions $P_1(n)$, $P_2(n)$ & \code{gapAt\_all}, \code{gap2At\_all}\\
+Lemma~\ref{lem:half} & \code{contract\_half}, \code{contract\_half\_row}\\
+Equality in Theorem~\ref{thm:gap} & \code{terminal\_gap\_eq}, \code{terminal\_interior\_eq},
+  \code{no\_equality\_contraction\_column}, \code{no\_equality\_contraction\_row}\\
+Theorem~\ref{thm:gap} & \code{uniform\_gap}, \code{uniform\_gap\_face},
+  \code{uniform\_gap\_of\_entries}, \code{uniform\_gap\_eq\_iff},
+  \code{uniform\_gap\_eq\_iff\_of\_entries}, \code{uniform\_gap\_thetaT}\\
+Theorem~\ref{thm:second} & \code{second\_gap}, \code{second\_gap\_face},
+  \code{second\_gap\_sharp}\\
+\bottomrule
+\end{tabular}
+\caption{The steps of the proofs of Theorems~\ref{thm:gap} and~\ref{thm:second} as Lean
+theorems.}
+\label{tab:leanours}
+\end{table}
+
+\section{Three lemmas}\label{sec:estimates}
+
+\begin{lemma}\label{lem:two}
+Let $H$ be a core of order two in which every vertex meets at least three occurrences, and
+let $x$ be a feasible flow. Then
+\[
+  G_{H,L(H)}(x)\ \ge\ \log\gamma .
+\]
+If $x$ is positive, equality holds if and only if the four bundles of $H$ have $2,1,1,2$
+occurrences, the two double bundles sharing no vertex, and $x$ takes the value
+$\frac{t_0}{2}$ on the four occurrences of the double bundles and $1-t_0$ on the other two.
+\end{lemma}
+
+\begin{proof}
+The polynomial $f(t)=2t^3-5t^2+8t-4$ has $f'(t)=6t^2-10t+8>0$ and $f(\frac12)<0<f(1)$, so
+its root $t_0$ is unique and $\frac12<t_0<1$. The equation $f(t_0)=0$ says
+\begin{equation}\label{eq:t0}
+  t_0^3=(1-t_0)(2-t_0)^2 .
+\end{equation}
+By (L7) the four bundles of $H$ are nonempty; let $m_{11},m_{12},m_{21},m_{22}\ge1$ be their
+numbers of occurrences, so that every row sum and every column sum of $(m_{ij})$ is at least
+$3$. Then $m_{11},m_{22}\ge2$ or $m_{12},m_{21}\ge2$: otherwise one of $m_{11},m_{22}$ and one
+of $m_{12},m_{21}$ would equal $1$, and the vertex common to these two bundles would meet
+only two occurrences. So there are two bundles $\beta,\beta'$ with no common vertex and at
+least two occurrences each, all of them long. A third bundle has a vertex in common with
+each of them, so $\beta$ and $\beta'$ have the same total flow $\tau\le1$. Let $e,f$ be two
+occurrences of $\beta$ and $e',f'$ two occurrences of $\beta'$. Then $x_e+x_f\le\tau$,
+$x_{e'}+x_{f'}\le\tau$, and by (L7), since $\delta\ge0$,
+\[
+  G_{H,L(H)}(x)\ \ge\ \delta(\tau)+\delta(x_e)+\delta(x_f)+\delta(x_{e'})+\delta(x_{f'}).
+\]
+The function $\delta$ is strictly convex with $\delta'(y)=\log\frac{y}{1-y}$, so it lies
+above its tangents: $\delta(y)\ge\log2+y\log y_0+(1-y)\log(1-y_0)$ for $y\in[0,1]$ and
+$y_0\in(0,1)$, with equality only at $y=y_0$. Use $y_0=t_0$ for $\tau$, and
+$y_0=\frac{t_0}{2}$ for the four flows, for which the right-hand side is
+$\log(2-t_0)+y\log\frac{t_0}{2-t_0}$. With $\sigma=x_e+x_f+x_{e'}+x_{f'}$,
+\[
+  G_{H,L(H)}(x)\ \ge\ \log2+\tau\log t_0+(1-\tau)\log(1-t_0)+4\log(2-t_0)
+  +\sigma\log\frac{t_0}{2-t_0}.
+\]
+Since $\log\frac{t_0}{2-t_0}<0$ and $\sigma\le2\tau$, the right-hand side is at least
+\[
+  \log\bigl(2(1-t_0)(2-t_0)^4\bigr)+\tau\log\frac{t_0^3}{(1-t_0)(2-t_0)^2}=\log\gamma
+\]
+by~\eqref{eq:gamma} and~\eqref{eq:t0}.
+
+Let $x$ be positive and suppose that equality holds. Then $\tau=t_0$ and
+$x_e=x_f=x_{e'}=x_{f'}=\frac{t_0}{2}$, so $x_e+x_f=\tau=x_{e'}+x_{f'}$, and $\beta,\beta'$
+have exactly two occurrences each. Every other long occurrence $d$ has $\delta(x_d)=0$, that
+is, $x_d=\frac12$. But the two remaining bundles have total flow $1-t_0<\frac12$, so they
+contain no long occurrence: each is a single occurrence, with flow $1-t_0$. Conversely, for
+this core and this flow every inequality above is an equality.
+\end{proof}
+
+Since $f(\frac{74}{100})<0<f(\frac34)$, we have $\frac{74}{100}<t_0<\frac34$, hence
+$2\cdot\frac14\cdot(\frac54)^4<\gamma<2\cdot\frac{26}{100}\cdot(\frac{126}{100})^4$, and so
+\begin{equation}\label{eq:gammabounds}
+  \tfrac{32}{27}\ <\ 1.22\ <\ \gamma\ <\ 1.32\ <\ \tfrac{2^{18}}{3^{11}}=1.4798\ldots
+  \ <\ \tfrac{27}{16}.
+\end{equation}
+Eliminating $t_0$ from~\eqref{eq:gamma} and~\eqref{eq:t0} shows that $\gamma$ is a root of
+$g(z)=16z^3-317z^2+13056z-16384$. This polynomial is increasing, and
+$g(1.29282)<0<g(1.29284)$.
+
+\begin{lemma}\label{lem:cutfree}
+Let $H$ be a core of order $h\ge3$ with no nontrivial tight cut, in which every vertex meets
+at least three occurrences, and let $x$ be a feasible flow. Then
+\[
+  G_{H,L(H)}(x)\ \ge\ \log\frac{8192}{6561}+\log\frac{32}{27}=\log\frac{2^{18}}{3^{11}} .
+\]
+\end{lemma}
+
+\begin{proof}
+By (L8) all occurrences are long in $\Dcan(H)$. Let $v$ be a row of $H$ and $L_v$ the set of
+occurrences not at $v$. By the definition of the gap,
+\[
+  G_{H,L(H)}(x)=G_{H,L_v}(x)+\sum_{e\ni v}\delta(x_e).
+\]
+The first term is at least $\log\frac{8192}{6561}$ by (L8). The row $v$ meets $q\ge3$
+occurrences, whose flows sum to $1$, so by convexity the second term is at least
+$q\,\delta(1/q)=\log A_q\ge\log A_3=\log\frac{32}{27}$.
+\end{proof}
+
+The bound of Lemma~\ref{lem:cutfree} is attained for $H=K_{3,3}$:
+$\rho(\Dcan(K_{3,3}))=2^{18}/3^{11}$~\cite{Subdivided}.
+
+\begin{lemma}\label{lem:remainder}
+In the situation of (L9), the remainder $R=\Dcan(H_2)$, of order $n_R$, has at least
+$2n_R+2$ positions.
+\end{lemma}
+
+\begin{proof}
+Each shore of a nontrivial tight cut has at least three vertices, so the factor $H_2$ has
+order $m_2\ge2$. Its marker is a row or a column; say it is a row, the other case being
+symmetric. Then the $m_2$ columns of $H_2$ are nonmarker vertices, and by~\eqref{eq:degrees}
+each of them meets at least three occurrences of $H_2$. Let $w$ be one of them. In
+$\Dcan(H_2)$ each long occurrence at $w$ contributes a position on the line of $w$, in a
+private line of its own, and the direct occurrences at $w$ go to distinct lines, because
+parallel occurrences are removable and hence long. So the column of $w$ in $R$ has at least
+three positions. Every other column of $R$ has at least two, because $R$ is FI. Counting by
+columns, $R$ has at least $3m_2+2(n_R-m_2)\ge2n_R+2$ positions.
+\end{proof}
+
+\section{Proof of the two inequalities}\label{sec:proof}
+
+Put $\gamma_1=\frac{32}{27}$ and $\gamma_2=\gamma$. An ND support of order $n$ has at least $2n$
+positions, and exactly $2n$ if and only if it is a cycle support. So the inequalities of
+Theorems~\ref{thm:gap} and~\ref{thm:second} are the cases $i=1$ and $i=2$ of the statement
+\[
+  P_i(n):\quad \rho(D)\ge \gamma_i\ \text{ for every ND support $D$ of order $n$ with at least
+  $2n+i$ positions,}
+\]
+which we prove by induction on $n$, for $i=1$ and $i=2$ together. The only ND support of
+order $2$ is $K_{2,2}$, with four positions, so $P_i(2)$ holds vacuously. Let $n\ge3$,
+assume $P_1(m)$ and $P_2(m)$ for all $m<n$, fix $i\in\{1,2\}$, and let $D$ be an ND support
+of order $n$ with at least $2n+i$ positions. Let $A$ minimize the
+permanent on $\Omega(D)$; its support is $D$ by (L1).
+
+\emph{Branch 1: $D$ is not terminal.} Some line of degree two has an ND contraction $D'$, of
+order $n-1$. By (L2) and (L3), $C(A)\in\Omega(D')$, $\per C(A)=2\per A$, and
+$|D'|=|D|-2\ge2(n-1)+i$. By $P_i(n-1)$,
+\[
+  2^{n-1}\per A=2^{n-2}\per C(A)\ \ge\ \rho(D')\ \ge\ \gamma_i .
+\]
+
+\emph{$D$ is terminal.} By (L4), $D=\Dcan(H)$ with every vertex of $H$ meeting at least three
+occurrences, and $A=X_x$ for a positive flow $x$. By (L5) it suffices to show
+$G(x)\ge\log \gamma_i$. By~\eqref{eq:positions}, $H$ has at least $2h+i$ occurrences.
+
+\emph{Branch 2: $h=1$.} Then $q\ge2+i$, and by (L6), $G(x)\ge\log A_q\ge\log A_{2+i}$, where
+$A_3=\frac{32}{27}=\gamma_1$ and $A_4=\frac{27}{16}>\gamma_2$ by~\eqref{eq:gammabounds}.
+
+\emph{Branch 3: $h=2$.} By Lemma~\ref{lem:two} and~\eqref{eq:gammabounds},
+$G(x)\ge\log\gamma\ge\log \gamma_i$.
+
+\emph{Branch 4: $h\ge3$, no nontrivial tight cut.} By Lemma~\ref{lem:cutfree}
+and~\eqref{eq:gammabounds}, $G(x)\ge\log\frac{2^{18}}{3^{11}}>\log \gamma_i$.
+
+\emph{Branch 5: $h\ge3$, a nontrivial tight cut.} Use (L9). The remainder $R$ is an ND
+support of order $n_R<n$ with at least $2n_R+2$ positions (Lemma~\ref{lem:remainder}), so
+$\rho(R)\ge \gamma_i$ by $P_i(n_R)$, and (L5) applied to $R=D(H_2,L(H_2))$ gives
+$G_R\ge\log\rho(R)\ge\log \gamma_i$. If $k\ge3$, then by~\eqref{eq:45},
+$G(x)=G_B+G_R\ge\log\frac{8192}{6561}+\log \gamma_i>\log \gamma_i$. If $k=2$, then by~\eqref{eq:45}
+and (L9),
+\[
+  G(x)=\Bigl(G_B-\sum_{e\in N}\delta(x_e)\Bigr)+G_R\ >\ \log \gamma_i .
+\]
+This proves $P_i(n)$. \qed
+
+\section{The equality cases}\label{sec:equality}
+
+The equality cases use one more fact about contractions.
+
+\begin{lemma}\label{lem:half}
+Let $D$ be an ND support of order at least three, let $A$ minimize the permanent on
+$\Omega(D)$, and let $c$ be a column of $D$ of degree two, meeting rows $r,s$. If the
+contraction $C(A)$ minimizes the permanent on the face of its own support, then
+$A_{rc}=A_{sc}=\frac12$. The same holds for a row of degree two.
+\end{lemma}
+
+\begin{proof}
+Write $B=C(A)$ and let $m$ be its merged row, so that $B_{mj}=A_{rj}+A_{sj}$ for every
+column $j\ne c$. The support of $B$ is FI, so (L1) applies to $B$ as well as to $A$. The
+matrix $A(s|c)$ is $B$ with row $m$ replaced by the entries $A_{rj}$, $j\ne c$, of row $r$.
+Expand its permanent along that row. The minors that occur are the minors $B(m|j)$ of $B$,
+and $A_{rj}>0$ implies $B_{mj}>0$ and hence $\per B(m|j)=\per B$. So
+\[
+  \per A(s|c)=\sum_{j\ne c}A_{rj}\,\per B(m|j)=\Bigl(\sum_{j\ne c}A_{rj}\Bigr)\per B
+  =(1-A_{rc})\,\per B .
+\]
+On the other hand $\per A(s|c)=\per A$ by (L1), and $\per B=2\per A$ by (L2). Since
+$\per A>0$, this gives $2(1-A_{rc})=1$. So $A_{rc}=\frac12$, and $A_{sc}=1-A_{rc}=\frac12$
+because column $c$ has no other positive entry. The statement for rows follows by
+transposition.
+\end{proof}
+
+In the situation of Lemma~\ref{lem:half} the entries of row $r$ other than $A_{rc}$ sum to
+$\frac12$. By (L3) the rows $r,s$ have no common neighbour other than $c$, so these entries
+are entries of the merged line of $C(A)$: at least one of them, and not all, since row $s$
+also has a neighbour other than $c$. So:
+\begin{equation}\label{eq:subsum}
+  \text{some, but not all, of the positive entries of one line of $C(A)$ sum to
+  $\tfrac12$.}
+\end{equation}
+
+\subsection*{Equality in Theorem~\ref{thm:gap}}
+Let $D$ be an ND support of order $n$, not a cycle support, and $A\in\Omega(D)$ with
+$2^{n-1}\per A=\frac{32}{27}$. By the inequality, $A$ minimizes the permanent on $\Omega(D)$,
+so the analysis of Section~\ref{sec:proof} applies to $A$, with $i=1$. We show by induction
+on $n$ that $n=4$ and $A$ is $T$ up to permutations.
+
+If $D$ is terminal, then $G(x)=\log\frac{32}{27}$ by (L5). Branches 3, 4 and 5 give strict
+inequalities, so $h=1$; then $q=3$, since $A_q>A_3$ for $q\ge4$, and
+$\sum_e\delta(x_e)=3\delta(\frac13)$ forces $x_e=\frac13$ for all three occurrences by strict
+convexity. So $n=4$ and, up to permutations of rows and columns, $D=\Theta(3,3,3)$ and
+$A=X_x$ is the matrix~\eqref{eq:T}.
+
+If $D$ is not terminal, then Branch~1 gives an ND contraction $D'$ of order $n-1$, not a
+cycle support, with $2^{n-2}\per C(A)=\frac{32}{27}$. By the inequality, $C(A)$ minimizes the
+permanent on $\Omega(D')$, and by induction it is $T$ up to permutations; in particular each
+of its entries is $0$, $\frac13$ or $\frac23$. This contradicts~\eqref{eq:subsum}, because a
+sum of multiples of $\frac13$ is not $\frac12$. So the non-terminal case does not occur, and
+equality forces $n=4$ and $A=T$ up to permutations. Conversely, the support of $T$ is $\Theta(3,3,3)$, which is ND with $9=2\cdot4+1$
+positions, and each of its three perfect matchings has weight
+$\frac13\cdot\frac13\cdot\frac23\cdot\frac23$ in $T$; so
+$\per T=\frac{4}{27}=\frac{32}{27}2^{-3}$. \qed
+
+\subsection*{Equality in Theorem~\ref{thm:second}}
+Let $D$ be an ND support of order $n$ with at least $2n+2$ positions, and $A\in\Omega(D)$
+with $2^{n-1}\per A=\gamma$. Again $A$ minimizes the permanent on $\Omega(D)$, and the
+analysis of Section~\ref{sec:proof} applies with $i=2$. We show by induction on $n$ that
+$n=6$ and $A$ is $S$ up to permutations.
+
+If $D$ is terminal, then $G(x)=\log\gamma$. Branches 2, 4 and 5 give strict inequalities for
+$i=2$, so $h=2$, and Lemma~\ref{lem:two} determines $H$ and $x$: the bundles have $2,1,1,2$
+occurrences, and $x$ is $a=\frac{t_0}{2}$ on the double bundles and $b=1-t_0$ on the other
+two. Then $\Dcan(H)$ has order $2+4=6$ and $A=X_x$ is the matrix~\eqref{eq:S} up to
+permutations: its first two rows and columns are those of $H$, and the others are the
+private lines of the four long occurrences.
+
+If $D$ is not terminal, then Branch~1 gives an ND contraction $D'$ of order $n-1$ with at
+least $2(n-1)+2$ positions and $2^{n-2}\per C(A)=\gamma$. So $C(A)$ minimizes the permanent
+on $\Omega(D')$ and, by induction, is $S$ up to permutations. The positive entries of a line
+of $S$ are $b,a,a$ or $a,1-a$, so the sum in~\eqref{eq:subsum} is one of $a$, $b$, $2a$,
+$a+b=1-a$; that is, one of $\frac{t_0}{2}$, $1-t_0$, $t_0$, $1-\frac{t_0}{2}$. None of these
+is $\frac12$, because $\frac12<t_0<1$. So the non-terminal case does not occur.
+
+Conversely, the support of $S$ is $\Dcan(H)$ for the core $H$ with bundles of $2,1,1,2$
+occurrences, so it is ND by (L4), and it has $14=2\cdot6+2$ positions. It has five perfect
+matchings: one uses the two entries $b$ and the four entries $1-a$, and each of the other
+four uses four entries $a$ and two entries $1-a$. Hence, with $a=\frac{t_0}{2}$, $b=1-t_0$ and~\eqref{eq:t0},
+\[
+  2^5\per S=32\bigl(b^2(1-a)^4+4a^4(1-a)^2\bigr)
+  =2(2-t_0)^2\bigl((1-t_0)^2(2-t_0)^2+t_0^4\bigr)=2(1-t_0)(2-t_0)^4=\gamma .
+\]
+\qed
+
+\section{Theta graphs and the proof of Theorem~\ref{thm:spectrum}}\label{sec:spectrum}
+
+\begin{lemma}\label{lem:thetagraph}
+An ND support of order $n$ with exactly $2n+1$ positions is a theta graph.
+\end{lemma}
+
+\begin{proof}
+By induction on $n$. Let $D$ be such a support. The only ND support of order $2$ has four
+positions, so $n\ge3$. If $D$ is terminal, then $D=\Dcan(H)$ by (L4), and by~\eqref{eq:positions} the core $H$ has
+$2h+1$ occurrences. As every vertex meets at least three, $3h\le2h+1$; so $h=1$ and $H$ is
+a bundle of three occurrences, whose canonical expansion is $\Theta(3,3,3)$. Otherwise some
+line of degree two has an ND contraction $D'$, of order $n-1$, with $2(n-1)+1$ positions by
+(L3); by induction $D'$ is a theta graph. Say the contraction is at a column $y$ meeting
+rows $r,s$; the case of a row is the same. In $D$ the lines $r,y,s$ form a path, and the row
+$m$ of $D'$ that replaces $r,s$ carries the positions of $r$ and of $s$ other than $y$, at
+least one of each, with no overlap (L3). So $D$ arises from the theta graph $D'$ by
+splitting the vertex $m$ into $r,s$ joined through the new vertex $y$. If $m$ has degree
+two, a path of the theta graph is lengthened by two. If $m$ is a hub, one of $r,s$ receives
+one of its three edges and the other receives two, and again a path is lengthened by two.
+So $D$ is a theta graph.
+\end{proof}
+
+Lengthening a path of a theta graph by two does not decrease $\rho$:
+\begin{equation}\label{eq:lengthen}
+  \rho(\Theta(p,q,r))\ \le\ \rho(\Theta(p,q,r+2)).
+\end{equation}
+Indeed, let $A$ minimize the permanent on $\Omega(\Theta(p,q,r+2))$ and contract a line of
+degree two on the path of length $r+2$; by (L2) the contraction lies in
+$\Omega(\Theta(p,q,r))$ and has the same value of $2^{n-1}\per$.
+
+On $\Omega(\Theta(p,q,r))$ with $p=2\alpha_1+1$, $q=2\alpha_2+1$, $r=2\alpha_3+1$, a matrix
+is given by $t=(t_1,t_2,t_3)$ with $t_i\ge0$ and $t_1+t_2+t_3=1$: the $i$th path carries
+$t_i,1-t_i,\dots,t_i$ alternately. A perfect matching uses the odd-numbered edges of one
+path and the even-numbered edges of the other two, so
+\begin{equation}\label{eq:thetaper}
+  \per A=\sum_{i=1}^{3}t_i^{\,\alpha_i+1}\prod_{j\ne i}(1-t_j)^{\alpha_j}.
+\end{equation}
+
+Put $\kappa=8192/6561$.
+
+\begin{lemma}\label{lem:thetas}
+\begin{enumerate}
+\item $1.22724\le\theta_5\le 1.22725$ and $1.24654\le\theta_6\le 1.24655<\kappa=1.24859\ldots$.
+\item $\rho(\Theta(3,5,5))\ge\kappa$ and $\rho(\Theta(3,3,9))\ge\kappa$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The upper bounds are values of~\eqref{eq:thetaper} at rational points, in exact arithmetic:
+$t=(\frac{3017}{10000},\frac{3017}{10000},\frac{3966}{10000})$ for $\Theta(3,3,5)$ and
+$t=(\frac{2875}{10000},\frac{2875}{10000},\frac{4250}{10000})$ for $\Theta(3,3,7)$. The four lower
+bounds, for $\theta_5$, $\theta_6$, $\rho(\Theta(3,5,5))$ and $\rho(\Theta(3,3,9))$,
+are proved by the certified branch-and-bound of Section~\ref{sec:computation} on these
+two-dimensional faces.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:spectrum}]
+By Lemma~\ref{lem:thetas}, $\theta_5<\theta_6<\kappa$, and $\theta_5>\frac{32}{27}$ by
+Theorem~\ref{thm:gap}, because $\Theta(3,3,5)$ has order $5$. Now let $D$ be an ND support
+of order $n$ that is not a cycle support. If $D$ has at least $2n+2$ positions, then
+$\rho(D)\ge\gamma>\kappa$ by Theorem~\ref{thm:second}, since $\kappa<1.25$ and
+$\gamma>1.29282$, as noted after~\eqref{eq:gammabounds}. Otherwise $D$ has
+$2n+1$ positions and is a theta graph $\Theta(p,q,r)$ with $p\le q\le r$
+(Lemma~\ref{lem:thetagraph}). If it is not one of $\Theta(3,3,3)$, $\Theta(3,3,5)$,
+$\Theta(3,3,7)$, then $q\ge5$, or $q=3$ and $r\ge9$; so $D$ is obtained from $\Theta(3,5,5)$
+or from $\Theta(3,3,9)$ by lengthening paths, and $\rho(D)\ge\kappa$ by~\eqref{eq:lengthen} and
+Lemma~\ref{lem:thetas}.
+\end{proof}
+
+\begin{remark}\label{rem:next}
+By Theorem~\ref{thm:second} and Lemma~\ref{lem:thetagraph}, the values of $\rho$ below
+$\gamma$ are $1$ and values of theta graphs. By~\eqref{eq:lengthen},
+$\rho(\Theta(3,3,2j+1))$ is nondecreasing in $j$, and every theta graph other than these has
+$\rho\ge\rho(\Theta(3,5,5))$. We have not determined the values of the theta graphs
+rigorously beyond Theorem~\ref{thm:spectrum}. Numerically, $\rho(\Theta(3,3,2j+1))$
+increases from $\frac{32}{27}$ to the limit $\frac{3\sqrt3}{4}=1.29903\ldots$, and it is
+below $\gamma$ exactly for $j\le30$; the value after $\theta_6$ is
+$\rho(\Theta(3,3,9))=1.2576\ldots$.
+
+For $\Theta(3,5,5)$, formula~\eqref{eq:thetaper} at the points
+$t=(1-\xi,\frac\xi2,\frac\xi2)$ gives
+$2^5\per=2(2-\xi)^2\bigl(\xi^4+(1-\xi)^2(2-\xi)^2\bigr)$. This is also the value of
+$2^5\per$ at the matrix obtained from $S$ by putting $a=\frac\xi2$ and $b=1-\xi$, which lies
+in the face of the support of $S$; so by Theorem~\ref{thm:second} it is at least $\gamma$,
+with equality at $\xi=t_0$. Hence $\rho(\Theta(3,5,5))\le\gamma$, with equality if the
+minimizer on $\Omega(\Theta(3,5,5))$ has $t_2=t_3$, as it does numerically. In that case
+$\gamma$ is attained by two supports of order $6$, one with $13$ positions and one with
+$14$.
+
+For supports with at least $2n+3$ positions the induction does not give a constant larger
+than $\gamma$: in Branch~5 with $k=2$ the remainder may have only $2n_R+2$ positions, and
+Lavi's Lemma~6.3 bounds the contribution of a four-vertex leaf only by zero.
+\end{remark}
+
+\section{An independent computation for $n\le13$}\label{sec:computation}
+
+For orders $n\le13$ the three theorems can be checked without Lavi's proof, the second one
+up to the constant. The only tools are
+Foregger's two lemmas behind (L1) and (L2), in the form: \emph{shortening a path of
+degree-two vertices by two does not increase $\rho$}. Indeed, if $D^{+}$ arises from a support
+$D$ by inserting a row and a column into an edge, and $A$ minimizes the permanent on
+$\Omega(D^{+})$, then the cofactors of $A$ at its positive entries equal $\per A$, so the
+contraction of $A$ at the inserted row lies in $\Omega(D)$ and has permanent at most
+$2\per A$; hence $\rho(D)\le\rho(D^{+})$. The proof of this for an arbitrary support,
+including minimizers with zero entries, and the proof that every ND support that is not a
+cycle descends in this way to a \emph{floor} support, in which all such paths have length at
+most three, are in~\cite{Order13}.
+
+There are $13{,}268$ nearly decomposable floor supports of order at most $13$, one of which
+is $\Theta(3,3,3)$. On each of the other $13{,}267$ we prove $\rho\ge\frac{8192}{6561}$ by
+branch-and-bound over the polytope $\Omega(D)$: on a box of parameters each entry is bounded
+below by its smallest value on the box, which bounds the permanent below, and a box is split
+until this bound exceeds the target. The arithmetic is floating point with a rigorous error
+margin.
+The run certified all $13{,}267$ faces, using $2{,}589{,}376{,}976$ boxes. A separate run at
+the target $\frac{32}{27}$ also certified all of them, with $2{,}158{,}425{,}633$ boxes.
+Hence every ND support of order at most $13$ whose floor is not $\Theta(3,3,3)$ has
+$\rho\ge\frac{8192}{6561}$.
+
+Shortening removes one row, one column and two positions, so it does not change $|D|-2n$,
+and in the list of floor supports $\Theta(3,3,3)$ is the only one with $2n+1$ positions. So
+the supports of order at most $13$ with at least $2n+2$ positions are those whose floor is
+not $\Theta(3,3,3)$. A third run, at the target $1.2928$, again certified all $13{,}267$
+faces, with $3{,}888{,}036{,}449$ boxes, of which $937{,}095{,}073$ were needed for the
+support of $S$, where the minimum is $\gamma=1.292836\ldots$. So every ND support of order
+at most $13$ with at least $2n+2$ positions has $\rho\ge1.2928$. This confirms the
+inequality of Theorem~\ref{thm:second} for $n\le13$ with $1.2928$ in place of $\gamma$; it
+says nothing about the equality case.
+
+The supports whose floor is $\Theta(3,3,3)$ are the $\Theta(p,q,r)$. On
+$\Omega(\Theta(3,3,3))$ the permanent is $1$ at the three points with some $t_j=1$.
+Elsewhere, by~\eqref{eq:thetaper}, the weighted arithmetic--geometric mean inequality with
+weights $t_i$ (and $0^0=1$), and the concavity of entropy,
+\[
+  \per A=\prod_j(1-t_j)\sum_i t_i\,\frac{t_i}{1-t_i}\ \ge\ \prod_i t_i^{t_i}(1-t_i)^{1-t_i}
+  \ \ge\ \tfrac13\bigl(\tfrac23\bigr)^2=\tfrac4{27},
+\]
+with equality only at $t=(\frac13,\frac13,\frac13)$; so $\rho(\Theta(3,3,3))=\frac{32}{27}$,
+attained only at $T$. Every other $\Theta(p,q,r)$ shortens to $\Theta(3,3,5)$, so its $\rho$
+is at least $\theta_5\ge1.22724$; and if it is not $\Theta(3,3,5)$ or $\Theta(3,3,7)$, it
+shortens to $\Theta(3,5,5)$ or to $\Theta(3,3,9)$, so its $\rho$ is at least $\frac{8192}{6561}$
+by Lemma~\ref{lem:thetas}, whose proof is a computation of the same kind. This confirms
+Theorems~\ref{thm:gap} and~\ref{thm:spectrum} for $n\le13$.
+
+The programs, the list of floor supports and the outputs are in the ancillary files.
+
+\begin{thebibliography}{99}
+
+\bibitem{Foregger}
+T.~H. Foregger, On the minimum value of the permanent of a nearly decomposable
+doubly stochastic matrix, \emph{Linear Algebra Appl.} \textbf{32} (1980), 75--85.
+
+\bibitem{Foregger87}
+T.~H. Foregger, Minimum permanents of multiplexes, \emph{Linear Algebra Appl.}
+\textbf{87} (1987), 197--211.
+
+\bibitem{Lavi}
+Y.~Lavi, Foregger's conjecture on minimum permanents of nearly decomposable
+doubly stochastic matrices, preprint, version~2, 13 November 2026,
+\href{https://doi.org/10.5281/zenodo.24208987}{doi:10.5281/zenodo.24208987}.
+
+\bibitem{Subdivided}
+T.~Maciejewski, Foregger's inequality holds with an exponential margin on subdivided cubic
+graphs, preprint, 2026,
+\href{https://doi.org/10.5281/zenodo.24566431}{doi:10.5281/zenodo.24566431}.
+
+\bibitem{LeanLavi}
+T.~Maciejewski, Lean~4 formalization of Lavi's proof of Foregger's conjecture, Zenodo, 2026,
+\href{https://doi.org/10.5281/zenodo.24254583}{doi:10.5281/zenodo.24254583}.
+
+\bibitem{Order13}
+T.~Maciejewski, An independent computer-assisted proof of Foregger's permanent bound through
+order thirteen, preprint, 2026,
+\href{https://doi.org/10.5281/zenodo.24651206}{doi:10.5281/zenodo.24651206}.
+
+\end{thebibliography}
+
+\end{document}
