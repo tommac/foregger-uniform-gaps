@@ -71,7 +71,7 @@ floating-point computations.
 | `Equality.lean` | the matrix `T`; the equality case of the first gap | Theorem 1, equality |
 | `Gamma.lean` | `t0`, `gammaC`, the cubic, the enclosure, `five_charges` | the definition of γ, Lemma 5 |
 | `SecondGapCores.lean` | cores of order two (sharp); cores without tight cuts with the star | Lemmas 5, 6 |
-| `Positions.lean` | counting positions: contractions, two hubs, the core of order one | (L3), the count of positions of D_can(H), Lemma 7 |
+| `Positions.lean` | counting positions: contractions, two hubs, the core of order one | (L3), bounds on the number of positions of D_can(H), Lemma 7 |
 | `SecondGap.lean` | the induction and the second gap | Theorem 2, inequality |
 | `SecondGapSharp.lean` | the bound γ is attained in order six | Theorem 2, sharpness |
 
@@ -83,6 +83,9 @@ About 2,950 lines in all. The formal proofs follow the paper, with these differe
   positions;
 - in the contraction branch it compares line degrees (first gap) or counts positions by
   rows (second gap);
+- the number of positions of D_can(H) is used through inequalities only
+  (`four_le_card_of_positions_order_one`, `positions_expSupport_ge_of_hubs`), not as the
+  identity of the paper;
 - the equality statement of Lemma 5 is not formalized;
 - the properties of `T` and the sharpness of γ come from Lavi's Lemma 3.1 and the
   inequalities themselves, not from listing perfect matchings;

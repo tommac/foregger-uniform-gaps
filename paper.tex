@@ -43,9 +43,10 @@ and if it has at least $2n+2$, then
 where $\gamma$ is the real root of $16z^3-317z^2+13056z-16384$. Both constants are best
 possible, and in each case equality holds for exactly one matrix up to permutations of rows
 and columns, of order $4$ and of order $6$. Consequently the normalized minima
-$\rho(D)=2^{n-1}\min\per$ over the zero patterns $D$ take, below $\gamma$, only the value $1$
-and values on theta graphs; the smallest are $32/27<\theta_5<\theta_6$, each attained by one
-theta graph, and every other pattern has $\rho(D)\ge 8192/6561$. The proofs strengthen the
+$\rho(D)=2^{n-1}\min\per$ over the nearly decomposable zero patterns $D$ take, below
+$\gamma$, only the value $1$, on cycles, and values on theta graphs; the smallest values
+above $1$ are $32/27<\theta_5<\theta_6$, each attained by one theta graph, and every other
+pattern that is not a cycle has $\rho(D)\ge 8192/6561$. The proofs strengthen the
 induction hypothesis in Lavi's argument and add a few short lemmas; the last statement also
 uses certified numerical bounds on four small faces. The two inequalities, the equality case
 of the first and the sharpness of the second are formally verified in Lean~4. For $n\le13$
@@ -82,7 +83,7 @@ order $n$ with more than $2n$ positive entries satisfies
 \[
   \per A\ \ge\ \frac{32}{27}\,2^{1-n}=\frac{2^{6-n}}{27}.
 \]
-Equality $\per A=\frac{32}{27}2^{1-n}$ holds if and only if $n=4$ and $A$ is obtained by
+For such $A$, equality $\per A=\frac{32}{27}2^{1-n}$ holds if and only if $n=4$ and $A$ is obtained by
 permuting rows and columns of
 \begin{equation}\label{eq:T}
   T=\frac13\begin{pmatrix}1&1&1&0\\2&0&0&1\\0&2&0&1\\0&0&2&1\end{pmatrix}.
@@ -108,7 +109,7 @@ of order $n$ with at least $2n+2$ positive entries satisfies
 \[
   \per A\ \ge\ \gamma\,2^{1-n}.
 \]
-Equality $\per A=\gamma\,2^{1-n}$ holds if and only if $n=6$ and $A$ is obtained by permuting
+For such $A$, equality $\per A=\gamma\,2^{1-n}$ holds if and only if $n=6$ and $A$ is obtained by permuting
 rows and columns of
 \begin{equation}\label{eq:S}
   S=\begin{pmatrix}
@@ -153,8 +154,8 @@ $\Theta(3,3,7)$ only, in orders $n\ge2$, $4$, $5$ and $6$. An ND support with ex
 positions is a theta graph (Lemma~\ref{lem:thetagraph}), so by Theorem~\ref{thm:second} every
 value of $\rho$ below $\gamma$ other than $1$ is the value of a theta graph. The number
 $8192/6561$ is the constant of Lavi's one-star bound~\cite[Lemma~5.1]{Lavi}; here it is only
-a convenient threshold between $\theta_6$ and the next values, which are again values of
-theta graphs (Remark~\ref{rem:next}).
+a convenient threshold above $\theta_6$: any values of $\rho$ between it and $\gamma$ are
+again values of theta graphs (Remark~\ref{rem:next}).
 
 \subsection*{Method}
 Lavi's proof is an induction on $n$ with five branches~\cite[\S7]{Lavi}: a contraction that
@@ -162,10 +163,10 @@ preserves near decomposability, and four kinds of \emph{terminal} support, class
 associated bipartite multigraph, the \emph{core}, of order $h$. Three observations make this
 induction carry a constant. First, a contraction removes exactly two positions while the
 order drops by one, so the classes ``at least $2n+1$ positions'' and ``at least $2n+2$
-positions'' are preserved. Second, the terminal cases in which the core has no tight cut have explicit bounds: for
+positions'' are preserved. Second, the terminal cases in which the core has no nontrivial tight cut have explicit bounds: for
 $h=1$ the bound is in~\cite{Lavi}; for $h=2$ we prove the sharp bound $\gamma$
 (Lemma~\ref{lem:two}); and for $h\ge3$ Lavi's one-star constant $8192/6561$ improves to
-$2^{18}/3^{11}$ when the star is put back (Lemma~\ref{lem:cutfree}). Third, when a tight cut
+$2^{18}/3^{11}$ when the star is put back (Lemma~\ref{lem:cutfree}). Third, when a nontrivial tight cut
 of the core splits off a leaf, the rest of the support, the \emph{remainder}, is a smaller
 ND support. Lavi bounds it by the induction hypothesis $\rho\ge1$; we observe that the
 remainder, of order $n_R$, always has at least $2n_R+2$ positions
@@ -218,7 +219,8 @@ degree two is ND.
 \subsection*{Cores}
 An \emph{occurrence core} $H$ is a balanced FI bipartite multigraph; its edges are called
 occurrences, and parallel occurrences form a \emph{bundle}. Its order $h$ is its number of
-rows. An occurrence is \emph{removable} if deleting it leaves an FI multigraph, and
+rows. Cores of order one are allowed: by convention a multigraph of order one is FI if it
+has at least one occurrence~\cite[\S2]{Lavi}. An occurrence is \emph{removable} if deleting it leaves an FI multigraph, and
 \emph{essential} otherwise; parallel occurrences are removable. For a set $L$ of occurrences,
 $D(H,L)$ is the support obtained by replacing each occurrence in $L$ by a path of length
 three through a private column and a private row (a \emph{long} occurrence) and keeping the
@@ -233,7 +235,8 @@ $n=h+|L(H)|$,
 \begin{itemize}
 \item[(L4)] \cite[Lemma~2.5]{Lavi} Every terminal ND support that is not a cycle support is
 $\Dcan(H)$ for a core $H$ in which every vertex meets at least three occurrences.
-Conversely, $\Dcan(H)$ is ND for every FI core $H$.
+Conversely, $\Dcan(H)$ is ND for every FI core $H$ other than the core of order one with a
+single occurrence, whose expansion has order one.
 \end{itemize}
 A \emph{feasible flow} on $H$ is a nonnegative vector $x=(x_e)$ on the occurrences with
 $\sum_{e\ni w}x_e=1$ at every vertex $w$; it is \emph{positive} if all $x_e>0$. A flow $x$
@@ -357,6 +360,10 @@ in place of Lemma~\ref{lem:cutfree}; and in Branch~5 it shows that the remainder
 cycle support. In Branch~1 the formal proofs do not use the count in (L3): for
 Theorem~\ref{thm:gap} they compare the degrees of the lines of $D$ and $D'$, and for
 Theorem~\ref{thm:second} they prove $|D|\le|D'|+2$, counting positions by rows.
+The count~\eqref{eq:positions} is not formalized as an identity either: the formal proofs
+use that the expansion of a core of order one with $q$ occurrences has at most $3q$
+positions, and they bound the number of positions of the support of $S$ from below by its
+two hub rows, as in Lemma~\ref{lem:remainder}.
 Lemma~\ref{lem:half} is proved for arbitrary faces. The equality statement of
 Lemma~\ref{lem:two} is not formalized. The properties of $T$ are obtained from the equality
 case and from the formal version of the remark after~\cite[(7.2)]{Lavi}; the sharpness of
@@ -378,7 +385,10 @@ Fact & Theorems of \cite{LeanLavi}\\
 (L2) & \code{faceMinimizer\_contraction}, \code{faceMinimizer\_contraction\_nd},
        \code{faceMinimizer\_row\_contraction\_nd}\\
 (L3) & \code{nearlyDecomposable\_common\_neighbor\_unique}\\
-(L4) & \code{lavi\_lemma\_2\_5\_univ}, \code{nearlyDecomposable\_expSupport\_canonical}\\
+(L4) & \code{lavi\_lemma\_2\_5\_univ}; the converse:
+       \code{nearlyDecomposable\_expSupport\_canonical} (cores of order at least two),
+       \code{nearlyDecomposable\_expSupport\_canonical\_of\_colOcc} (every column meets at
+       least two occurrences, which covers order one)\\
 (L5) & \code{permanent\_ge\_exp\_gap}, \code{gap\_nonneg\_of\_face\_bound}, \code{lavi\_eq\_3\_7}\\
 (L6) & \code{lavi\_eq\_7\_2}\\
 (L7) & \code{normalizedGap\_order\_two}, \code{mem\_removableSet\_order\_two}\\
